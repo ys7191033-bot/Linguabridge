@@ -1,0 +1,6 @@
+{
+  "name": "LinguaBridge",
+  "description": "Real-time multi-language and voice-to-voice translator with offline on-device language packs and mother-tongue conversation mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

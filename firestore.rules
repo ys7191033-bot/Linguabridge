@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && !id.matches('.*[/\\.].*');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'userId', 'displayName', 'email', 'photoUrl',
+          'sourceLangCode', 'targetLangCode', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'email', 'photoUrl',
+          'sourceLangCode', 'targetLangCode', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.photoUrl is string && data.photoUrl.size() <= 500
+        && data.sourceLangCode is string && data.sourceLangCode.size() >= 1 && data.sourceLangCode.size() <= 16
+        && data.targetLangCode is string && data.targetLangCode.size() >= 1 && data.targetLangCode.size() <= 16
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCloudTranslation(userId) {
+      let data = request.resource.data;
+      return data.keys().hasAll([
+          'userId', 'sourceText', 'translatedText', 'sourceLangCode',
+          'targetLangCode', 'starred', 'conversationTurn', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'sourceText', 'translatedText', 'sourceLangCode',
+          'targetLangCode', 'starred', 'conversationTurn', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == userId
+        && data.sourceText is string && data.sourceText.size() >= 1 && data.sourceText.size() <= 5000
+        && data.translatedText is string && data.translatedText.size() >= 1 && data.translatedText.size() <= 5000
+        && data.sourceLangCode is string && data.sourceLangCode.size() >= 1 && data.sourceLangCode.size() <= 16
+        && data.targetLangCode is string && data.targetLangCode.size() >= 1 && data.targetLangCode.size() <= 16
+        && data.starred is bool
+        && data.conversationTurn is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(userId);
+      allow update: if isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'email', 'photoUrl', 'sourceLangCode', 'targetLangCode', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /translations/{translationId} {
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow get: if isOwner(userId) && isValidId(translationId);
+        allow create: if isOwner(userId) && isValidId(translationId)
+          && isValidCloudTranslation(userId);
+        allow update: if isOwner(userId) && isValidId(translationId)
+          && isValidCloudTranslation(userId)
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'starred', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(translationId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">LinguaBridge</string>
+    <string name="nav_translate">Translate</string>
+    <string name="nav_converse">Converse</string>
+    <string name="nav_packs">Offline</string>
+    <string name="nav_history">Saved</string>
+    <string name="cd_swap_languages">Swap source and target languages</string>
+    <string name="cd_speak_source">Speak source text</string>
+    <string name="cd_speak_translation">Listen to translated speech</string>
+    <string name="cd_copy_translation">Copy translated text</string>
+    <string name="cd_share_translation">Share translation</string>
+    <string name="cd_save_phrase">Save or unsave phrase</string>
+    <string name="cd_clear_text">Clear source text</string>
+    <string name="cd_flip_panel">Flip other person panel 180 degrees for face-to-face reading</string>
+    <string name="cd_mic_other">Speak in other person mother tongue</string>
+    <string name="cd_mic_user">Speak in your chosen language</string>
+    <string name="cd_delete_pack">Remove offline language pack</string>
+    <string name="cd_download_pack">Download offline language pack</string>
+    <string name="cd_editorial_illustration">Two people conversing across a cafe table with translated speech ribbons</string>
+    <string name="auto_detect_label">Auto-Detect</string>
+    <string name="offline_ready">Offline Ready</string>
+    <string name="pack_needed">Pack Needed</string>
+    <string name="mic_permission_needed">Microphone permission is required for voice translation.</string>
+    <string name="grant_permission">Allow Mic</string>
+    <string name="auth_headline">Speak across languages, saved to your Gmail.</string>
+    <string name="auth_subtitle">Sign in with Google to sync your saved phrases and translation history securely in the cloud, with 59 neural packs ready offline.</string>
+    <string name="continue_with_google">Continue with Gmail</string>
+    <string name="signing_in">Signing in with Google…</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="cd_account_profile">Open Gmail account and sync details</string>
+</resources>
+

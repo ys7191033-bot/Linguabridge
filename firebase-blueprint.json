@@ -1,0 +1,47 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user Gmail profile and default translator language preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Google account display name." },
+        "email": { "type": "string", "description": "Google/Gmail address." },
+        "photoUrl": { "type": "string", "description": "Google profile avatar URL." },
+        "sourceLangCode": { "type": "string", "description": "Preferred source language code or auto." },
+        "targetLangCode": { "type": "string", "description": "Preferred target language code." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "photoUrl", "sourceLangCode", "targetLangCode", "createdAt", "updatedAt"]
+    },
+    "CloudTranslation": {
+      "title": "CloudTranslation",
+      "description": "Real user translation or voice conversation turn synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "sourceText": { "type": "string", "description": "Original input text or recognized speech." },
+        "translatedText": { "type": "string", "description": "Translated output text." },
+        "sourceLangCode": { "type": "string", "description": "Resolved source language code." },
+        "targetLangCode": { "type": "string", "description": "Target language code." },
+        "starred": { "type": "boolean", "description": "Whether the phrase is bookmarked." },
+        "conversationTurn": { "type": "boolean", "description": "Whether captured during split-screen voice conversation." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sourceText", "translatedText", "sourceLangCode", "targetLangCode", "starred", "conversationTurn", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/translations/{translationId}": {
+      "schema": { "$ref": "#/entities/CloudTranslation" },
+      "description": "Owner-only subcollection of synced user translations and starred phrases."
+    }
+  }
+}
